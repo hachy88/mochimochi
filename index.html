@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>mochimochi Avatar Studio</title>
+    <title>MochiMochi Studio｜好きなキャラ画像をもちもち触れるおもちゃ</title>
     <meta name="description"
-        content="画像の背景をAIで自動切り抜きし，2D ARAP (As-Rigid-As-Possible) 弾性物理シミュレーションでモチモチ自由に変形・操作できるアバター表現ツールです．">
+        content="好きなキャラクターの画像を入れると、背景をAIが自動で切り抜いて、指やマウスで引っ張ってもちもちふにふに触れるようになります。画像はあなたの端末の中だけで処理され、外部に送信されません。">
     <!-- PixiJS & D3-Delaunay -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6"></script>
@@ -318,7 +318,8 @@
     <div id="uploadView">
         <header>
             <h1>MochiMochi Avatar Studio</h1>
-            <p>画像をアップロード・ドラッグ＆ドロップ・クリップボード貼り付け (Ctrl+V) してください</p>
+            <p>好きなキャラクターの画像を入れると、背景をAIが自動で切り抜いて、<br>指やマウスで引っ張って「もちもち」触れるようになります。</p>
+            <p>使い方は、画像を下の枠に入れるだけ。PNG / JPEG / WebP 対応です。<br>全身が写っていて背景がシンプルな画像だと、きれいに切り抜けます。</p>
             <p>※画像はお手元のデバイス内で処理されるため外部に送信されません</p>
         </header>
 
@@ -337,8 +338,8 @@
                     </path>
                 </svg>
             </div>
-            もちもちしたいキャラクターの画像をアップ
-            <div class="dropzone-title">画像をドラッグ＆ドロップ</div>
+            
+            <div class="dropzone-title">ここに画像をドラッグ＆ドロップ</div>
             <div class="dropzone-subtitle">または <span>ファイルを選択</span> / Ctrl+V で貼り付け</div>
             <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp">
         </div>
@@ -361,6 +362,9 @@
         <div id="infoPanel">
             <h3>もちもち引っ張ってね</h3>
             <ul class="controls-list">
+                <li>ドラッグ（スマホはタッチ）: キャラを引っ張る</li>
+                <li>離す: びよーんと跳ね返ります。つかむたびに悲鳴の字幕が出ます</li>
+                <li>右クリック（PCのみ）: その場所を固定／もう一度で解除</li>
             </ul>
 
             <div class="btn-group">
@@ -371,6 +375,7 @@
                     </svg>
                     新しい画像をアップロード
                 </button>
+                <a class="btn btn-primary" href="./mochi.html">📷 カメラで「つまんで」遊ぶ版はこちら</a>
             </div>
         </div>
 
@@ -500,9 +505,9 @@
                     progress: (key, current, total) => {
                         if (total > 0) {
                             const pct = Math.round((current / total) * 100);
-                            updateProgress(pct, `AIモデルロード中 (${key}): ${pct}%`);
+                            updateProgress(pct, `AIを準備中... ${pct}%（初回だけ少し時間がかかります）`);
                         } else {
-                            updateProgress(50, `AI処理中 (${key})...`);
+                            updateProgress(50, `切り抜き処理中...`);
                         }
                     },
                     output: {
@@ -516,12 +521,12 @@
                     blob = await removeBackground(file, config);
                 } catch (firstErr) {
                     console.warn("Primary CDN failed, retrying with fallback...", firstErr);
-                    updateProgress(10, 'Fallback CDNで再試行中...');
+                    updateProgress(10, '接続先を切り替えて再試行中...');
                     config.publicPath = 'https://staticimgly.com/background-removal-data/1.4.5/dist/';
                     blob = await removeBackground(file, config);
                 }
 
-                updateProgress(100, '背景切り抜き完了！ メッシュ構成中...');
+                updateProgress(100, '切り抜き完了！ もちもちの準備中...');
 
                 if (currentObjectUrl) {
                     URL.revokeObjectURL(currentObjectUrl);
@@ -540,7 +545,7 @@
 
             } catch (error) {
                 console.error('Background removal failed:', error);
-                showError(`背景切り抜き処理に失敗しました: ${error.message || error}`);
+                showError(`切り抜きに失敗しました。別の画像で試すか、時間をおいてもう一度お試しください。（詳細: ${error.message || error}）`);
             }
         }
 
